@@ -3,109 +3,82 @@ const right = document.querySelector('.right');
 const slider = document.querySelector('.slider');
 const images = document.querySelectorAll('.image');
 const length = images.length;
-let slideNumber = 1;
+let slideNumber = 0;
 
-// start dots
-const bottom = document.querySelector('.bottom');
-for (let i = 0; i < length; i++) {
-    const div = document.createElement('div');
-    div.className = 'button';
-    bottom.appendChild(div);
+const background = document.querySelector('.background');
+
+// Update blurry background
+function updateBackground(index) {
+  const src = images[index].src;
+  background.style.backgroundImage = `url('${src}')`;
 }
+
+// Initial background
+updateBackground(slideNumber);
+
+// Create dots dynamically
+const bottom = document.querySelector('.bottom');
+images.forEach(() => {
+  const dot = document.createElement('div');
+  dot.className = 'button';
+  bottom.appendChild(dot);
+});
 const buttons = document.querySelectorAll('.button');
-buttons[0].style.backgroundColor = 'black';
 
-const resetBg = () => {
-    buttons.forEach(b => {
-        b.style.backgroundColor = 'transparent';
-        b.addEventListener('mouseover', stopSlide);
-        b.addEventListener('mouseout', startSlide);
+// Function to set active dot
+function updateDots() {
+  buttons.forEach((b, i) => {
+    b.style.backgroundColor = i === slideNumber ? 'black' : 'transparent';
+  });
+}
 
-    });
-};
-
+// Dot click
 buttons.forEach((btn, i) => {
-    btn.addEventListener('click', () => {
-        resetBg();
-        slider.style.transform = `translateX(-${i * 800}px)`;
-        slideNumber = i + 1;
-        btn.style.backgroundColor = 'black';
-    });
+  btn.addEventListener('click', () => {
+    slideNumber = i;
+    updateSlider();
+    stopSlide();
+  });
+  btn.addEventListener('mouseover', stopSlide);
+  btn.addEventListener('mouseout', startSlide);
 });
 
-const changecolor = () => {
-    resetBg();
-    buttons[slideNumber - 1].style.backgroundColor = 'black';
-};
-// end buttons
+// Core slider update
+function updateSlider() {
+  slider.style.transform = `translateX(-${slideNumber * 800}px)`;
+  updateBackground(slideNumber);
+  updateDots();
+}
 
-const nextSlide = () => {
-    slider.style.transform = `translateX(-${slideNumber * 800}px)`;
-    slideNumber++;
-};
-
-const prevSlide = () => {
-    slider.style.transform = `translateX(-${(slideNumber - 2) * 800}px)`;
-    slideNumber--;
-};
-
-const getFirstSlide = () => {
-    slider.style.transform = `translateX(0px)`;
-    slideNumber = 1;
-};
-
-const getLastSlide = () => {
-    slider.style.transform = `translateX(-${(length - 1) * 800}px)`;
-    slideNumber = length;
-};
-
+// Navigation buttons
 right.addEventListener('click', () => {
-    if (slideNumber < length) {
-        nextSlide();
-    } else {
-        getFirstSlide();
-    }
-    changecolor();
+  slideNumber = (slideNumber + 1) % length;
+  updateSlider();
 });
 
 left.addEventListener('click', () => {
-    if (slideNumber > 1) {
-        prevSlide();
-    } else {
-        getLastSlide();
-    }
-    changecolor();
+  slideNumber = (slideNumber - 1 + length) % length;
+  updateSlider();
 });
 
-
-
-// Auto slider
+// Auto-slide logic
 let slideInterval;
+function startSlide() {
+  slideInterval = setInterval(() => {
+    slideNumber = (slideNumber + 1) % length;
+    updateSlider();
+  }, 2500);
+}
+function stopSlide() {
+  clearInterval(slideInterval);
+}
 
-const startSlide = () => {
+// Pause on hover
+[slider, left, right].forEach(el => {
+  el.addEventListener('mouseover', stopSlide);
+  el.addEventListener('mouseout', startSlide);
+});
 
-    clearInterval(slideInterval);
-
-    slideInterval = setInterval(() => {
-        if (slideNumber < length) {
-            nextSlide();
-        } else {
-            getFirstSlide();
-        }
-        changecolor();
-    }, 2500);
-};
-
-const stopSlide = () => {
-    clearInterval(slideInterval);
-};
-
+// Initialize
+updateSlider();
 startSlide();
-
-
-slider.addEventListener('mouseover', stopSlide);
-slider.addEventListener('mouseout', startSlide);
-right.addEventListener('mouseover', stopSlide);
-right.addEventListener('mouseout', startSlide);
-left.addEventListener('mouseover', stopSlide);
-left.addEventListener('mouseout', startSlide);
